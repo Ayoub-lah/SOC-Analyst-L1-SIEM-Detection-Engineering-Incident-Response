@@ -1,0 +1,6 @@
+# Scénario : PowerShell suspect (commande encodée)
+# MITRE ATT&CK : T1059.001 - Command and Scripting Interpreter: PowerShell
+# Source : Sysmon Event ID 1 (Process Create)
+
+index=main sourcetype="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 ("EncodedCommand" OR "-enc " OR "-e ")
+| table _time, ComputerName, Image, CommandLine, ParentImage

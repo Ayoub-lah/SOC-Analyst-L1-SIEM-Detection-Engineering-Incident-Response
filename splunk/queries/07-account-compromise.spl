@@ -1,0 +1,9 @@
+# Scénario : Account Compromise (corrélation)
+# MITRE ATT&CK : T1110 -> T1078 - Valid Accounts
+# Source : Windows Security Event Log (4625 + 4624)
+# Logique : regroupe les événements liés au même hôte dans une fenêtre de 2 minutes
+
+index=main sourcetype="WinEventLog:Security" (EventCode=4625 OR EventCode=4624) ComputerName="DESKTOP-V1257UJ" "127.0.0.1"
+| transaction ComputerName maxspan=2m
+| where eventcount > 3
+| table _time, duration, eventcount

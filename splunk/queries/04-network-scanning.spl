@@ -1,0 +1,9 @@
+# Scénario : Network Scanning
+# MITRE ATT&CK : T1046 - Network Service Scanning
+# Source : Logs firewall pfSense (syslog UDP:514)
+# Seuil : > 10 ports distincts depuis la même IP source
+
+index=main sourcetype=pfsense "<attacker_ip>"
+| rex field=_raw "(?<proto>tcp|udp),\d+,(?<src_ip>\d{1,3}(?:\.\d{1,3}){3}),(?<dst_ip>\d{1,3}(?:\.\d{1,3}){3}),(?<src_port>\d+),(?<dst_port>\d+)"
+| stats dc(dst_port) as distinct_ports count as total_conn by src_ip
+| where distinct_ports > 10

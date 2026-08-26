@@ -1,0 +1,8 @@
+# Scénario : Windows Brute Force
+# MITRE ATT&CK : T1110 - Brute Force
+# Source : Windows Security Event Log (Event ID 4625)
+# Seuil : > 5 échecs sur la même machine
+
+index=main sourcetype="WinEventLog:Security" EventCode=4625 "127.0.0.1"
+| stats count by ComputerName
+| where count > 5

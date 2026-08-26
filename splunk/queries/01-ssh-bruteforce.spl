@@ -1,0 +1,9 @@
+# Scénario : SSH Brute Force
+# MITRE ATT&CK : T1110 - Brute Force
+# Source : /var/log/auth.log (Ubuntu Server) via Splunk Universal Forwarder
+# Seuil : > 5 échecs par IP source
+
+index=main source="/var/log/auth.log" "Failed password"
+| rex field=_raw "from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| stats count by src_ip
+| where count > 5

@@ -1,0 +1,28 @@
+# Panel Dashboard : Top MITRE Techniques Detected
+# Combine les 6 principales requêtes de détection avec un champ "technique" évalué
+# IMPORTANT : earliest=0 nécessaire sur chaque sous-recherche (les subsearches "append"
+# n'héritent pas toujours du "All time" du panel parent)
+
+index=main earliest=0 source="/var/log/auth.log" "Failed password"
+| eval technique="T1110 - SSH Brute Force"
+| append
+    [search index=main earliest=0 sourcetype="WinEventLog:Security" EventCode=4625
+    | eval technique="T1110 - Windows Brute Force"]
+| append
+    [search index=main earliest=0 sourcetype="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 "EncodedCommand"
+    | eval technique="T1059.001 - PowerShell"]
+| append
+    [search index=main earliest=0 sourcetype=pfsense
+    | rex field=_raw "(?<proto>tcp|udp),\d+,(?<src_ip>\d{1,3}(?:\.\d{1,3}){3}),(?<dst_ip>\d{1,3}(?:\.\d{1,3}){3}),(?<src_port>\d+),(?<dst_port>\d+)"
+    | stats dc(dst_port) as distinct_ports count as total_conn by src_ip
+    | where distinct_ports > 10
+    | eval technique="T1046 - Network Scanning"]
+| append
+    [search index=main earliest=0 sourcetype=python_http "GET" " 404 "
+    | eval technique="T1595.003 - Web Enumeration"]
+| append
+    [search index=main earliest=0 sourcetype=python_http
+    | rex field=_raw "UA:\"(?<user_agent>[^\"]+)\""
+    | search user_agent="*sqlmap*" OR user_agent="*Nikto*" OR user_agent="*python-requests*"
+    | eval technique="T1595 - Suspicious User-Agent"]
+| top limit=10 technique

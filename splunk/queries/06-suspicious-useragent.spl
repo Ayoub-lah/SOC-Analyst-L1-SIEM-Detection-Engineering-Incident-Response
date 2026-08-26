@@ -1,0 +1,8 @@
+# Scénario : User-Agent suspect
+# MITRE ATT&CK : T1595 - Active Scanning
+# Source : Logs serveur HTTP (User-Agent capturé)
+
+index=main sourcetype=python_http
+| rex field=_raw "UA:\"(?<user_agent>[^\"]+)\""
+| search user_agent="*sqlmap*" OR user_agent="*Nikto*" OR user_agent="*python-requests*" OR user_agent="*nmap*" OR user_agent="*gobuster*" OR user_agent="*masscan*" OR user_agent="*curl*"
+| table _time, host, user_agent
