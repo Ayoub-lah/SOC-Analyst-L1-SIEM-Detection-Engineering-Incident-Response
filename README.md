@@ -125,9 +125,6 @@ SOC-Splunk-Lab/
 - **Systèmes** : Windows, Linux, Sysmon, SSH
 - **Réseaux** : TCP/IP, Firewall (pfSense), scan de ports
 
-## Auteur
-
-Projet réalisé par Ayoub Lahlaibi, dans le cadre du Master Sécurité IT & Big Data (FSTT, Université Abdelmalek Essaâdi), en complément du cursus universitaire.
 
 - GitHub : [github.com/Ayoub-lah](https://github.com/Ayoub-lah)
 - LinkedIn : ayoub-lahlaibi
